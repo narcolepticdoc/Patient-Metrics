@@ -10,6 +10,14 @@ Versioning follows **W.x.y.z** format:
 
 ---
 
+## [1.9.0.1] - 2026-12-15
+
+### Fixed
+- **TCI Sim sync failures are now visible.** When a push fails, the header dot turns red and Settings says why. For example: "Couldn't reach TCI Sim. If you're online, TCI Sim isn't accepting syncs from <this address>." Before, the dot stayed amber with no explanation. The browser reports a blocked address (CORS) and a lost connection the same way, so the message names both.
+- Failed pushes now retry when the app returns to the foreground, comes back online, or Settings is opened. Before, they retried only on the next value change.
+- A slow reply for older values can no longer turn the dot green while newer values are still waiting to send.
+- If sync is on but the pairing code is missing from storage, a new code is created. Before, the app sent nothing and the dot stayed amber.
+
 ## [1.9.0.0] - 2026-12-14
 
 ### Removed

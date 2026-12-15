@@ -665,7 +665,7 @@
 <body data-mode="wheel">
 
 <header>
-  <div class="brand">Patient <span>Metrics</span> <span class="ver">v1.9.0.1</span></div>
+  <div class="brand">Patient <span>Metrics</span> <span class="ver">v1.9.0.2</span></div>
   <div class="header-actions">
     <button class="sync-chip" id="syncChip" type="button" hidden><span class="sync-dot"></span><span id="syncChipText">Sync</span></button>
     <button class="icon-btn" id="settingsToggle" type="button" aria-label="Settings">
@@ -978,7 +978,10 @@ function scheduleSync(delay = 800) {
         syncError = '';
         if (gen === _syncGen) syncDirty = false;
       } else {
-        syncError = 'Upload failed: the sync server returned error ' + res.status + '.';
+        // Include the server's own reason (e.g. "invalid-patient") when it gives one
+        let why = '';
+        try { why = String((await res.json()).error || ''); } catch (_) {}
+        syncError = 'Upload failed: the sync server returned error ' + res.status + (why ? ' (' + why + ')' : '') + '.';
       }
     } catch (_) {
       // The browser reports a CORS rejection and a dropped connection the

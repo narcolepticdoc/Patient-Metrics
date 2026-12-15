@@ -10,6 +10,25 @@ Versioning follows **W.x.y.z** format:
 
 ---
 
+## [1.9.0.0] - 2026-12-14
+
+### Removed
+- **Weight factor.** The factor slider and the Adj. kg / Adj. lb boxes are gone, along with their tap-to-type entries. A `factor` value saved by "Remember values" in an earlier version is ignored and dropped on the next save.
+
+### Added
+- **Input mode switch on the main screen.** A Wheel / List / Type switch sits in a new bottom bar beside Reference (formerly Scroll wheel / Popup select / Text entry in Settings). Entered values carry over when you switch.
+- **Derived weights on the main screen.** IBW (Devine) and LBW (James) show as tiles in the Weight card, using the main page's height, weight and sex. They are the same values, formulas and sources as the Patient Summary page (now built from one shared definition). Tap either for the calculation, notes and reference. A tile reads "—" until height (IBW) or height and weight (LBW) are set.
+- **BMI category.** The WHO category (e.g. Overweight) now shows with BMI: inside the box in Wheel mode, beside the BMI label in List / Type mode, where the box is narrower. It was previously only a hover tooltip.
+- **TCI Sim sync status in the header.** While Push to TCI Sim is on, a chip shows the last sync time: green once the latest values are pushed, amber while a push is pending or after one fails, grey until age, sex, height and weight are all set. Tap it to open Settings.
+
+### Changed
+- **Settings is a full-screen sheet** that slides up like Reference, opened from a gear icon, instead of a panel that pushed the main screen down. Wheel inertia (Wheel mode only), Remember values, Sync to TCI Sim and the About text each have their own section.
+- **Layout.** Reference moves into the bottom bar, which stays at the bottom of the screen above the home indicator. In Wheel mode the pound wheel sits beside the kg and BMI boxes; in List / Type mode pounds, kg and BMI share one row. Age and Height stay separate cards; the Age card is a fixed 118 px wide so "167.6 cm" fits on one line on phones 375 px wide or wider.
+- **Larger tap targets.** Tap-to-type boxes, dropdowns and text fields are at least 44 px tall (were 32 – 42 px). M / F is 32 px tall (was about 18 px). Settings is a 44 px icon button.
+- Installed as a home-screen app on an iPhone 15-sized screen, the main screen fits without scrolling in every mode. In a Safari tab, Wheel mode scrolls about 26 px (was about 105 px); List and Type fit.
+
+---
+
 ## [1.8.1.1] - 2026-10-28
 
 ### Changed

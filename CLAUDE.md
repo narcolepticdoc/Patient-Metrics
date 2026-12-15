@@ -2,7 +2,7 @@
 
 ## Project Overview
 
-Patient Metrics is a single-page Progressive Web App (PWA) for converting imperial patient measurements (weight, height) to metric units, calculating BMI, and applying weight factors. Built for clinical convenience — not as a validated medical device.
+Patient Metrics is a single-page Progressive Web App (PWA) for converting imperial patient measurements (weight, height) to metric units, calculating BMI, and showing derived weights (IBW, LBW). Built for clinical convenience — not as a validated medical device.
 
 ## Architecture
 
@@ -68,7 +68,10 @@ Version must be updated in **three** places before any push:
 - Test in browser after changes; service worker caching can mask stale code during development.
 - The app uses a custom drum/wheel picker component (built from scratch, not a library).
 - State persistence is opt-in via localStorage ("Remember values" toggle in Settings).
-- Every computed field is tap-to-type (`DIRECT_ENTRY` in `index.html`). Typed metric values are backfilled exactly, so `state.lbs` / `state.inches` (and `state.factor`) can be fractional — never look them up in an option list directly; the white inputs round for display via `shownInputs()` / `optsWith()`.
+- Every computed field is tap-to-type (`DIRECT_ENTRY` in `index.html`). Typed metric values are backfilled exactly, so `state.lbs` / `state.inches` can be fractional — never look them up in an option list directly; the white inputs round for display via `shownInputs()` / `optsWith()`.
+- Input mode (`wheel` / `popup` / `text`, shown as Wheel / List / Type) is switched from the bottom bar. `body[data-mode]` mirrors `state.inputMode` and drives the Weight card layout in CSS.
+- Settings is a slide-up sheet (`#settingsPanel`, reusing the `.ref-overlay` styles), not part of `main`.
+- IBW / LBW detail items are defined once (`ibwRefItem` / `lbwRefItem`) and used by both the Patient Summary page and the main-screen tiles — change them there, not in two places.
 - Device counter uses the Abacus API (abacus.jasoncameron.dev).
 
 ## Changelog

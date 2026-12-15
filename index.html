@@ -50,7 +50,8 @@
     header {
       background: var(--surface);
       border-bottom: 1px solid var(--border);
-      padding: 6px 16px;
+      padding: 2px 4px 2px 16px;
+      min-height: 48px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -58,32 +59,46 @@
       top: 0;
       z-index: 50;
     }
-    .brand { font-family: var(--mono); font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); font-weight: 500; }
+    .brand { font-family: var(--mono); font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); font-weight: 500; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .brand span { color: var(--muted); font-weight: 400; }
-    .ver { font-size: 10px; color: var(--dim); letter-spacing: 0.06em; margin-left: 4px; vertical-align: middle; }
-    .settings-btn {
-      background: none; border: 1px solid var(--border); color: var(--muted);
-      padding: 5px 10px; border-radius: var(--radius);
-      font-family: var(--mono); font-size: 11px; letter-spacing: .08em;
-      cursor: pointer; transition: border-color .15s, color .15s;
+    .ver { font-size: 10px; color: var(--muted); letter-spacing: 0.06em; margin-left: 4px; vertical-align: middle; }
+    .header-actions { display: flex; align-items: center; flex-shrink: 0; }
+    .icon-btn {
+      width: 44px; height: 44px; display: flex; align-items: center; justify-content: center;
+      background: none; border: none; color: var(--muted); cursor: pointer; transition: color .15s;
     }
-    .settings-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .icon-btn:hover { color: var(--accent); }
+
+    /* ── TCI Sim sync status (header; shown only while sync is on) ── */
+    .sync-chip {
+      height: 44px; display: flex; align-items: center; gap: 6px; padding: 0 8px;
+      background: none; border: none; cursor: pointer;
+      font-family: var(--mono); font-size: 11px; letter-spacing: .06em; color: var(--muted);
+    }
+    .sync-chip[hidden] { display: none; }
+    .sync-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--dim); }
+    .sync-chip.ok .sync-dot { background: #2ecc71; }
+    .sync-chip.pending .sync-dot { background: var(--warn); }
 
     /* ── Main ── */
     main {
-      flex: 1; padding: 8px 12px 12px;
+      flex: 1; padding: 8px 12px;
       max-width: 520px; width: 100%; margin: 0 auto;
       display: flex; flex-direction: column; gap: 8px;
     }
 
-    /* ── Side-by-side card row ── */
+    /* ── Side-by-side card row (Age | Height) ── */
     .card-row {
       display: flex;
       gap: 8px;
       align-items: stretch;
     }
-    .card-narrow { flex: 0 0 36%; }
-    .card-wide   { flex: 1; }
+    .card-narrow { flex: 0 0 118px; min-width: 0; }
+    .card-wide   { flex: 1; min-width: 0; }
+    .card-row .card-header {
+      height: 41px; display: flex; align-items: center; justify-content: space-between;
+      padding: 0 4px 0 12px;
+    }
 
     /* ── Card ── */
     .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
@@ -92,7 +107,7 @@
       font-family: var(--mono); font-size: 11px; letter-spacing: .1em;
       text-transform: uppercase; color: var(--muted); border-bottom: 1px solid var(--border);
     }
-    .card-body { padding: 6px 12px; display: flex; flex-direction: column; gap: 6px; }
+    .card-body { padding: 8px 12px; display: flex; flex-direction: column; gap: 8px; }
 
     /* ── Field helpers ── */
     .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: end; }
@@ -103,7 +118,7 @@
     .text-input {
       background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
       color: var(--text); font-family: var(--mono); font-size: 18px; font-weight: 500;
-      padding: 8px 10px; width: 100%; transition: border-color .15s; -webkit-appearance: none;
+      padding: 8px; min-height: 44px; width: 100%; transition: border-color .15s; -webkit-appearance: none;
     }
     .text-input:focus { outline: none; border-color: var(--accent); }
     .text-input::placeholder { color: var(--dim); font-size: 14px; }
@@ -114,7 +129,7 @@
     .select-input {
       background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
       color: var(--text); font-family: var(--mono); font-size: 18px; font-weight: 500;
-      padding: 8px 28px 8px 10px; width: 100%; cursor: pointer;
+      padding: 8px 28px 8px 10px; min-height: 44px; width: 100%; cursor: pointer;
       -webkit-appearance: none; appearance: none;
       background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%237a99b4'/%3E%3C/svg%3E");
       background-repeat: no-repeat; background-position: right 10px center;
@@ -124,20 +139,40 @@
     /* ── Metric output (tap to type — see DIRECT ENTRY) ── */
     .metric-out {
       background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
-      padding: 5px 10px; font-family: var(--mono); font-size: 16px; font-weight: 500;
-      color: var(--accent2); min-height: 32px; display: flex; flex-wrap: wrap;
+      padding: 5px 8px; font-family: var(--mono); font-size: 16px; font-weight: 500;
+      color: var(--accent2); min-height: 44px; display: flex; flex-wrap: wrap;
       align-items: baseline; align-content: center; cursor: text;
     }
     .metric-out.metric-primary { color: var(--warn); border-color: rgba(244,162,97,.35); }
 
-    /* ── Factor ── */
-    .factor-row { display: flex; flex-direction: column; gap: 5px; }
-    .factor-header { display: flex; justify-content: space-between; align-items: baseline; }
-    .factor-val {
-      font-family: var(--mono); font-size: 17px; font-weight: 600; color: var(--warn);
-      display: inline-flex; padding: 0 4px; border: 1px solid transparent; border-radius: 4px; cursor: text;
+    /* ── Weight card: wheel beside kg / BMI; List / Type: one row of three ── */
+    .wt-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .wt-outs { display: flex; flex-direction: column; justify-content: space-between; gap: 8px; }
+    body:not([data-mode="wheel"]) .wt-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    body:not([data-mode="wheel"]) .wt-outs { display: contents; }
+
+    /* BMI's WHO category: inside the box beside the wheel, in the label when the box is narrow */
+    .bmi-label { display: flex; justify-content: space-between; align-items: baseline; gap: 4px; }
+    .bmi-cat { font-family: var(--sans); font-size: 12px; font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--muted); margin-left: 2px; }
+    .bmi-label .bmi-cat { font-size: 11px; margin-left: 0; }
+    body[data-mode="wheel"] .bmi-label .bmi-cat,
+    body:not([data-mode="wheel"]) .metric-out .bmi-cat { display: none; }
+
+    /* ── Derived weights (tap for formula + source) ── */
+    .derived-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .derived-tile {
+      min-height: 52px; display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      padding: 6px 10px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      color: var(--text); text-align: left; font: inherit; cursor: pointer; transition: border-color .15s;
     }
-    .factor-result { font-family: var(--mono); font-size: 11px; color: var(--muted); letter-spacing: .06em; }
+    .derived-tile:hover:not([aria-disabled="true"]) { border-color: var(--accent); }
+    .derived-tile[aria-disabled="true"] { cursor: default; }
+    .dt-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .dt-label { font-family: var(--mono); font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+    .dt-val { font-family: var(--mono); font-size: 17px; font-weight: 600; }
+    .derived-tile[aria-disabled="true"] .dt-val { color: var(--dim); }
+    .dt-chev { color: var(--muted); flex-shrink: 0; }
+    .derived-tile[aria-disabled="true"] .dt-chev { visibility: hidden; }
 
     /* ── Range slider ── */
     .slider-wrap { position: relative; padding: 2px 0; }
@@ -157,11 +192,6 @@
     .slider-ticks { display: flex; justify-content: space-between; margin-top: 4px; }
     .slider-ticks span { font-family: var(--mono); font-size: 9px; color: var(--dim); }
 
-    .adj-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 0; }
-    .adj-item { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 6px 10px; cursor: text; }
-    .adj-item label { display: block; margin-bottom: 2px; }
-    .adj-item .val { font-family: var(--mono); font-size: 15px; font-weight: 600; color: var(--warn); display: flex; align-items: baseline; }
-
     /* ── Tap-to-type fields: input sized to its text (mono, 1ch per char), unit after it ── */
     .out-input {
       font: inherit; color: inherit; background: none; border: none; padding: 0;
@@ -170,39 +200,49 @@
     .out-input:not(:focus) { pointer-events: none; }  /* taps go to the box, which focuses + selects all (iOS would otherwise place the caret at the tap) */
     .out-input::placeholder { color: var(--dim); opacity: 1; }
     .out-input:focus::placeholder { color: transparent; }
-    .metric-out, .adj-item .val { column-gap: calc(1ch - 2px); }  /* a space before the unit, none if it wraps */
+    .metric-out { column-gap: calc(1ch - 2px); }  /* a space before the unit, none if it wraps */
     .out-input:placeholder-shown:not(:focus) + .out-unit { display: none; }
-    .metric-out:focus-within, .adj-item:focus-within, .factor-val:focus-within { border-color: var(--accent); }
-    .metric-out.invalid, .adj-item.invalid, .factor-val.invalid { border-color: #e74c3c; }
+    .metric-out:focus-within { border-color: var(--accent); }
+    .metric-out.invalid { border-color: #e74c3c; }
     .rejected { animation: reject-flash .8s ease-out; }
     @keyframes reject-flash { from { border-color: #e74c3c; } }
 
     .divider { border: none; border-top: 1px solid var(--border); }
 
-    /* ── Settings panel ── */
-    .settings-panel { display: none; background: var(--card); border: 1px solid var(--accent); border-radius: var(--radius); overflow: hidden; }
-    .settings-panel.open { display: block; }
-    .settings-body { padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+    /* ── Bottom bar: input mode switch + Reference ── */
+    .bottom-bar {
+      position: sticky; bottom: 0; z-index: 40;
+      background: var(--surface); border-top: 1px solid var(--border);
+      padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
+    }
+    .bottom-inner { max-width: 496px; margin: 0 auto; display: flex; gap: 8px; }
+    .mode-switch {
+      display: flex; flex: none; height: 48px;
+      border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden;
+    }
+    .mode-btn {
+      width: 56px; border: none; background: transparent; color: var(--muted);
+      font-family: var(--mono); font-size: 12px; font-weight: 500; cursor: pointer;
+      transition: background .15s, color .15s;
+    }
+    .mode-btn + .mode-btn { border-left: 1px solid var(--border); }
+    .mode-btn.active { background: var(--accent); color: var(--bg); font-weight: 600; }
 
-    .mode-opt {
-      display: flex; align-items: center; gap: 10px;
-      padding: 7px 10px; border: 1px solid var(--border); border-radius: var(--radius);
-      cursor: pointer; transition: border-color .15s, background .15s;
+    /* ── Settings sheet (slides up like the Reference panel) ── */
+    .sheet-title {
+      font-family: var(--mono); font-size: 13px; font-weight: 500;
+      letter-spacing: .1em; text-transform: uppercase; color: var(--accent);
     }
-    .mode-opt:hover { border-color: var(--accent); }
-    .mode-opt.active { border-color: var(--accent); background: rgba(0,180,216,.08); }
-    .mode-opt input[type=radio] { display: none; }
-    .mode-radio-dot {
-      width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--dim);
-      flex-shrink: 0; display: flex; align-items: center; justify-content: center;
-      transition: border-color .15s;
+    .settings-scroll {
+      flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch;
+      padding: 12px 16px calc(24px + env(safe-area-inset-bottom));
+      display: flex; flex-direction: column; gap: 16px;
     }
-    .mode-opt.active .mode-radio-dot { border-color: var(--accent); }
-    .mode-radio-dot::after {
-      content: ''; width: 8px; height: 8px; border-radius: 50%;
-      background: var(--accent); opacity: 0; transition: opacity .15s;
+    .settings-sec { display: flex; flex-direction: column; gap: 8px; }
+    .settings-sec-hdr {
+      font-family: var(--mono); font-size: 10px; letter-spacing: .1em; text-transform: uppercase;
+      color: var(--muted); padding-bottom: 6px; border-bottom: 1px solid var(--border);
     }
-    .mode-opt.active .mode-radio-dot::after { opacity: 1; }
     .mode-text { font-size: 13px; color: var(--text); }
     .mode-text small { display: block; font-size: 11px; color: var(--muted); margin-top: 1px; }
 
@@ -247,14 +287,7 @@
     }
     .sync-regen-btn:hover { border-color: var(--accent); color: var(--accent); }
 
-    /* ── Settings footer ── */
-    .settings-footer {
-      padding: 10px 10px 12px;
-      border-top: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
+    /* ── Settings: About ── */
     .counter-line {
       font-family: var(--mono);
       font-size: 11px;
@@ -276,14 +309,8 @@
       line-height: 1.4;
     }
 
-    /* ── Inertia control ── */
-    .inertia-row {
-      display: none;
-      padding: 8px 10px 10px;
-      border-top: 1px solid var(--border);
-      flex-direction: column;
-      gap: 6px;
-    }
+    /* ── Inertia control (Settings; wheel mode only) ── */
+    .inertia-row { display: none; }
     .inertia-row.visible { display: flex; }
     .inertia-header { display: flex; justify-content: space-between; align-items: baseline; }
     .inertia-label { font-family: var(--mono); font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
@@ -346,8 +373,8 @@
        REFERENCE MODULE — OVERLAY
     ═══════════════════════════════════════════ */
     .ref-open-btn {
-      display: flex; align-items: center; justify-content: center; gap: 6px;
-      width: 100%; padding: 12px; margin-top: 4px;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      flex: 1; min-width: 0; height: 48px; padding: 0 12px;
       background: var(--card); border: 1px solid var(--accent);
       border-radius: var(--radius); color: var(--accent);
       font-family: var(--mono); font-size: 12px; font-weight: 500;
@@ -602,6 +629,10 @@
       line-height: 1.4;
     }
     .sex-btn.active { background: var(--accent); color: var(--bg); }
+    /* Main-screen M / F (Age card header): a bigger tap target */
+    .sex-toggle-lg { height: 32px; border-radius: 5px; }
+    .sex-toggle-lg .sex-btn { width: 36px; padding: 0; font-size: 12px; color: var(--muted); }
+    .sex-toggle-lg .sex-btn.active { font-weight: 600; color: var(--bg); }
 
     /* ── Status indicators ── */
     .ref-status-dot {
@@ -629,92 +660,30 @@
     .ref-detail-status.unresolved { background: rgba(58,86,110,.2); color: var(--dim); }
   </style>
 </head>
-<body>
+<body data-mode="wheel">
 
 <header>
-  <div class="brand">Patient <span>Metrics</span> <span class="ver">v1.8.1.1</span></div>
-  <button class="settings-btn" id="settingsToggle">⚙ SETTINGS</button>
+  <div class="brand">Patient <span>Metrics</span> <span class="ver">v1.9.0.0</span></div>
+  <div class="header-actions">
+    <button class="sync-chip" id="syncChip" type="button" hidden><span class="sync-dot"></span><span id="syncChipText">TCI</span></button>
+    <button class="icon-btn" id="settingsToggle" type="button" aria-label="Settings">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    </button>
+  </div>
 </header>
 
 <main>
-
-  <!-- Settings panel -->
-  <div class="settings-panel" id="settingsPanel">
-    <div class="card-header">Input Mode</div>
-    <div class="settings-body" id="modeGroup">
-      <label class="mode-opt active" data-mode="wheel">
-        <input type="radio" name="inputMode" value="wheel" checked>
-        <div class="mode-radio-dot"></div>
-        <div class="mode-text">Scroll wheel <small>Swipe up/down to spin the drum</small></div>
-      </label>
-      <label class="mode-opt" data-mode="popup">
-        <input type="radio" name="inputMode" value="popup">
-        <div class="mode-radio-dot"></div>
-        <div class="mode-text">Popup select <small>Native OS picker list</small></div>
-      </label>
-      <label class="mode-opt" data-mode="text">
-        <input type="radio" name="inputMode" value="text">
-        <div class="mode-radio-dot"></div>
-        <div class="mode-text">Text entry <small>Type the number directly</small></div>
-      </label>
-    </div>
-    <!-- Data persistence -->
-    <div class="card-header" style="border-top: 1px solid var(--border);">Data</div>
-    <div class="settings-body">
-      <label class="toggle-opt" id="persistToggle">
-        <input type="checkbox" id="persistCheckbox">
-        <div class="toggle-switch"><div class="toggle-knob"></div></div>
-        <div class="mode-text">Remember values <small>Save inputs on this device between sessions</small></div>
-      </label>
-    </div>
-    <!-- Sync to TCI Sim -->
-    <div class="card-header" style="border-top: 1px solid var(--border);">Sync to TCI Sim</div>
-    <div class="settings-body">
-      <label class="toggle-opt" id="syncToggle">
-        <input type="checkbox" id="syncCheckbox">
-        <div class="toggle-switch"><div class="toggle-knob"></div></div>
-        <div class="mode-text">Push to TCI Sim <small>Auto-send age, sex, height &amp; weight (de-identified) to your paired TCI Sim app. No names, MRNs, or dates leave this device.</small></div>
-      </label>
-      <div class="sync-code-row" id="syncCodeRow" style="display:none">
-        <div class="sync-code-label">Pairing code <small>Enter this in TCI Sim → Settings → Sync</small></div>
-        <div class="sync-code" id="syncCodeVal">——————</div>
-        <div class="sync-actions">
-          <span class="sync-status" id="syncStatus"></span>
-          <button type="button" class="sync-regen-btn" id="syncRegenBtn">Regenerate</button>
-        </div>
-      </div>
-    </div>
-    <!-- Inertia control — only shown in wheel mode -->
-    <div id="inertiaRow" class="inertia-row">
-      <div class="inertia-header">
-        <label class="inertia-label">Weight drum inertia</label>
-        <span class="inertia-val" id="inertiaVal">High</span>
-      </div>
-      <div class="slider-wrap">
-        <input type="range" id="inertiaSlider" min="0" max="100" value="70" step="1">
-        <div class="slider-ticks">
-          <span>Snappy</span><span>Medium</span><span>Floaty</span>
-        </div>
-      </div>
-    </div>
-    <!-- Counter -->
-    <div class="settings-footer">
-      <div class="counter-line">Opened by <span id="counterVal">…</span> unique devices</div>
-      <div class="disclaimer">Patient Metrics is provided as a convenience tool for rapid estimation only. Values are mathematically derived and do not substitute for clinical judgement or validated dosing references. Use at your own risk.</div>
-      <div class="attribution">Built by u/narcolepticdoc. Not affiliated with any institution or pharmaceutical company. Free to use and share.</div>
-    </div>
-  </div>
 
   <!-- Age + Height row -->
   <div class="card-row">
 
     <!-- Age card -->
     <div class="card card-narrow">
-      <div class="card-header" style="display:flex;justify-content:space-between;align-items:center">
+      <div class="card-header">
         Age
-        <div class="sex-toggle" id="sexToggle">
-          <button class="sex-btn active" data-sex="M">M</button>
-          <button class="sex-btn" data-sex="F">F</button>
+        <div class="sex-toggle sex-toggle-lg" id="sexToggle" role="group" aria-label="Sex">
+          <button class="sex-btn active" type="button" data-sex="M" aria-label="Male" aria-pressed="true">M</button>
+          <button class="sex-btn" type="button" data-sex="F" aria-label="Female" aria-pressed="false">F</button>
         </div>
       </div>
       <div class="card-body">
@@ -750,37 +719,102 @@
   <div class="card">
     <div class="card-header">Weight</div>
     <div class="card-body">
-      <div class="field"><label>Pounds (lb)</label><div id="wtImperialWrap"></div></div>
-      <div class="field-row">
-        <div class="field"><label for="outKg">Kilograms (kg)</label><div class="metric-out metric-primary"><input class="out-input" id="outKg" placeholder="—"><span class="out-unit">kg</span></div></div>
-        <div class="field"><label for="outBmi">BMI</label><div class="metric-out"><input class="out-input" id="outBmi" placeholder="—"></div></div>
+      <div class="wt-grid">
+        <div class="field"><label>Pounds (lb)</label><div id="wtImperialWrap"></div></div>
+        <div class="wt-outs">
+          <div class="field"><label for="outKg">Kilograms (kg)</label><div class="metric-out metric-primary"><input class="out-input" id="outKg" placeholder="—"><span class="out-unit">kg</span></div></div>
+          <div class="field"><label for="outBmi" class="bmi-label">BMI <span class="bmi-cat" id="bmiCatLabel"></span></label><div class="metric-out"><input class="out-input" id="outBmi" placeholder="—"><span class="bmi-cat" id="bmiCatBox"></span></div></div>
+        </div>
       </div>
       <hr class="divider">
-      <!-- Factor -->
-      <div class="factor-row">
-        <div class="factor-header">
-          <label for="factorDisplay">Weight factor</label>
-          <div><span class="factor-val"><input class="out-input" id="factorDisplay"></span><span class="factor-result" id="factorResultLabel"></span></div>
-        </div>
-        <div class="slider-wrap">
-          <input type="range" id="factorSlider" min="0" max="80" value="40" step="1">
-          <div class="slider-ticks">
-            <span>0.6</span><span>0.7</span><span>0.8</span><span>0.9</span>
-            <span>1.0</span><span>1.1</span><span>1.2</span><span>1.3</span><span>1.4</span>
-          </div>
-        </div>
-        <div class="adj-grid">
-          <div class="adj-item"><label for="adjKg">Adj. kg</label><div class="val"><input class="out-input" id="adjKg" placeholder="—"><span class="out-unit">kg</span></div></div>
-          <div class="adj-item"><label for="adjLb">Adj. lb</label><div class="val"><input class="out-input" id="adjLb" placeholder="—"><span class="out-unit">lb</span></div></div>
+      <div class="field">
+        <label>Derived weights</label>
+        <div class="derived-grid">
+          <button class="derived-tile" id="ibwTile" type="button">
+            <span class="dt-text"><span class="dt-label">IBW · Devine</span><span class="dt-val" id="ibwVal">—</span></span>
+            <svg class="dt-chev" width="8" height="12" viewBox="0 0 8 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 1l5 5-5 5"/></svg>
+          </button>
+          <button class="derived-tile" id="lbwTile" type="button">
+            <span class="dt-text"><span class="dt-label">LBW · James</span><span class="dt-val" id="lbwVal">—</span></span>
+            <svg class="dt-chev" width="8" height="12" viewBox="0 0 8 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 1l5 5-5 5"/></svg>
+          </button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- Reference module trigger -->
-  <button class="ref-open-btn" id="refOpenBtn">REFERENCE</button>
-
 </main>
+
+<!-- Bottom bar: input mode switch + Reference -->
+<nav class="bottom-bar" aria-label="Input mode and reference">
+  <div class="bottom-inner">
+    <div class="mode-switch" role="group" aria-label="Input mode">
+      <button class="mode-btn" type="button" data-mode="wheel">Wheel</button>
+      <button class="mode-btn" type="button" data-mode="popup">List</button>
+      <button class="mode-btn" type="button" data-mode="text">Type</button>
+    </div>
+    <button class="ref-open-btn" id="refOpenBtn" type="button">
+      <svg width="12" height="8" viewBox="0 0 12 8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 7l5-5 5 5"/></svg>Reference
+    </button>
+  </div>
+</nav>
+
+<!-- Settings sheet (outside main, fixed position) -->
+<div class="ref-overlay" id="settingsPanel" role="dialog" aria-label="Settings">
+  <div class="ref-topbar">
+    <span class="sheet-title">Settings</span>
+    <button class="ref-close-btn" id="settingsCloseBtn" type="button">DONE</button>
+  </div>
+  <div class="settings-scroll">
+    <!-- Wheel inertia — only shown in wheel mode -->
+    <section class="settings-sec inertia-row" id="inertiaRow">
+      <div class="settings-sec-hdr">Wheel</div>
+      <div class="inertia-header">
+        <label class="inertia-label" for="inertiaSlider">Weight drum inertia</label>
+        <span class="inertia-val" id="inertiaVal">High</span>
+      </div>
+      <div class="slider-wrap">
+        <input type="range" id="inertiaSlider" min="0" max="100" value="70" step="1">
+        <div class="slider-ticks">
+          <span>Snappy</span><span>Medium</span><span>Floaty</span>
+        </div>
+      </div>
+    </section>
+    <!-- Data persistence -->
+    <section class="settings-sec">
+      <div class="settings-sec-hdr">Data</div>
+      <label class="toggle-opt" id="persistToggle">
+        <input type="checkbox" id="persistCheckbox">
+        <div class="toggle-switch"><div class="toggle-knob"></div></div>
+        <div class="mode-text">Remember values <small>Save inputs on this device between sessions</small></div>
+      </label>
+    </section>
+    <!-- Sync to TCI Sim -->
+    <section class="settings-sec">
+      <div class="settings-sec-hdr">Sync to TCI Sim</div>
+      <label class="toggle-opt" id="syncToggle">
+        <input type="checkbox" id="syncCheckbox">
+        <div class="toggle-switch"><div class="toggle-knob"></div></div>
+        <div class="mode-text">Push to TCI Sim <small>Auto-send age, sex, height &amp; weight (de-identified) to your paired TCI Sim app. No names, MRNs, or dates leave this device.</small></div>
+      </label>
+      <div class="sync-code-row" id="syncCodeRow" style="display:none">
+        <div class="sync-code-label">Pairing code <small>Enter this in TCI Sim → Settings → Sync</small></div>
+        <div class="sync-code" id="syncCodeVal">——————</div>
+        <div class="sync-actions">
+          <span class="sync-status" id="syncStatus"></span>
+          <button type="button" class="sync-regen-btn" id="syncRegenBtn">Regenerate</button>
+        </div>
+      </div>
+    </section>
+    <!-- About -->
+    <section class="settings-sec">
+      <div class="settings-sec-hdr">About</div>
+      <div class="counter-line">Opened by <span id="counterVal">…</span> unique devices</div>
+      <div class="disclaimer">Patient Metrics is provided as a convenience tool for rapid estimation only. Values are mathematically derived and do not substitute for clinical judgement or validated dosing references. Use at your own risk.</div>
+      <div class="attribution">Built by u/narcolepticdoc. Not affiliated with any institution or pharmaceutical company. Free to use and share.</div>
+    </section>
+  </div>
+</div>
 
 <!-- Reference overlay (outside main, fixed position) -->
 <div class="ref-overlay" id="refPanel">
@@ -815,7 +849,6 @@ const state = {
   feet:      null,
   inches:    null,
   birthYear: null,
-  factor:    1.00,
   wtInertia: 0.94
 };
 
@@ -831,7 +864,7 @@ const $ = id => document.getElementById(id);
 // ═══════════════════════════════════════════════════
 const LS_PERSIST_ENABLED = 'pm_persist_enabled';
 const LS_SAVED_STATE     = 'pm_saved_state';
-const PERSIST_KEYS = ['lbs','feet','inches','birthYear','sex','factor','inputMode','wtInertia'];
+const PERSIST_KEYS = ['lbs','feet','inches','birthYear','sex','inputMode','wtInertia'];
 let persistEnabled = false;
 
 function savePersistedState() {
@@ -883,6 +916,7 @@ const LS_SYNC_CODE    = 'pm_sync_code';
 let   syncEnabled = false;
 let   syncCode    = '';
 let   lastSyncAt  = null;
+let   syncDirty   = false;  // values changed since the last successful push
 let   _syncTimer  = null;
 
 function generatePairingCode() {
@@ -929,7 +963,7 @@ function scheduleSync(delay = 800) {
         body: JSON.stringify({ code, patient }),
         keepalive: true // lets the push complete if the app is backgrounded
       });
-      if (res && res.ok) { lastSyncAt = Date.now(); refreshSyncStatus(); }
+      if (res && res.ok) { lastSyncAt = Date.now(); syncDirty = false; refreshSyncStatus(); }
     } catch (_) {
       /* offline or blocked — next field change will retry */
     }
@@ -938,6 +972,7 @@ function scheduleSync(delay = 800) {
 
 function maybeScheduleSync() {
   if (!syncEnabled) return;
+  syncDirty = true;
   refreshSyncStatus();
   scheduleSync();
 }
@@ -958,16 +993,29 @@ function loadSyncState() {
   } catch {}
 }
 
+// Settings status line + the header chip (green: latest values pushed;
+// amber: a push is pending or failed; grey: fields incomplete).
 function refreshSyncStatus() {
   const el = $('syncStatus');
-  if (!el) return;
+  const chip = $('syncChip');
+  if (!el || !chip) return;
+  chip.hidden = !syncEnabled;
   if (!syncEnabled) { el.textContent = ''; return; }
-  if (!getPatientMetric()) {
+  const ready = !!getPatientMetric();
+  const t = lastSyncAt ? new Date(lastSyncAt) : null;
+  const ok = ready && t !== null && !syncDirty;
+  // Chip: the device's own clock format, minus AM / PM to keep the header short
+  const hhmm = t ? t.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }).replace(/\s*[AP]\.?M\.?$/i, '') : '';
+  chip.classList.toggle('ok', ok);
+  chip.classList.toggle('pending', ready && !ok);
+  $('syncChipText').textContent = 'TCI' + (ready && hhmm ? ' ' + hhmm : '');
+  chip.setAttribute('aria-label', 'TCI Sim sync: ' +
+    (!ready ? 'waiting for age, sex, height and weight' : ok ? 'last synced ' + hhmm : 'syncing') + '. Open settings');
+  if (!ready) {
     el.textContent = 'Enter age, sex, height & weight to start syncing.';
     return;
   }
-  if (lastSyncAt) {
-    const t = new Date(lastSyncAt);
+  if (t) {
     el.textContent = 'Last synced ' + t.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
   } else {
     el.textContent = 'Syncing…';
@@ -1010,9 +1058,6 @@ function fitOut(el) {
   el.style.width = 'calc(' + n + 'ch + 2px)';
 }
 
-// Factor to 2 dp, or 3 when it's off the slider's 0.01 grid (e.g. solved from Adj. kg).
-const fmtFactor = f => f.toFixed(Math.abs(f * 100 - Math.round(f * 100)) < 1e-6 ? 2 : 3);
-
 function recalc() {
   const kg = state.lbs !== null ? lbToKg(state.lbs) : null;
   const cm = state.feet !== null && state.inches !== null
@@ -1029,13 +1074,9 @@ function recalc() {
 
   const b = kg !== null && cm !== null ? calcBmi(kg, cm) : null;
   showOut('outBmi', b !== null ? b.toFixed(1) : '');
-  $('outBmi').parentNode.title = b !== null ? bmiCat(b) : '';
+  $('bmiCatBox').textContent = $('bmiCatLabel').textContent = b !== null ? bmiCat(b) : '';
 
-  const f = state.factor;
-  showOut('factorDisplay', fmtFactor(f));
-  showOut('adjKg', kg !== null ? (kg * f).toFixed(1) : '');
-  showOut('adjLb', kg !== null ? (state.lbs * f).toFixed(1) : '');
-  $('factorResultLabel').textContent = kg !== null ? '= ' + (kg * f).toFixed(1) + ' kg' : '';
+  renderDerivedTiles();
 
   savePersistedState();
   maybeScheduleSync();
@@ -1368,61 +1409,43 @@ function mkText(placeholder, onChange, cur, min, max) {
 }
 
 // ═══════════════════════════════════════════════════
-// FACTOR SLIDER
-// ═══════════════════════════════════════════════════
-const fSlider = $('factorSlider');
-function updateSliderBg() {
-  fSlider.style.setProperty('--pct', (fSlider.value / 80 * 100) + '%');
-}
-fSlider.addEventListener('input', () => {
-  state.factor = 0.60 + Number(fSlider.value) * (0.80 / 80);
-  updateSliderBg();
-  recalc();
-});
-
-// ═══════════════════════════════════════════════════
 // DIRECT ENTRY
 // Tap any computed field and type a value on the keypad. It is solved
 // back into state, so the white inputs and every other field backfill
-// as you type. Ranges match the Patient Summary editor (age, kg, cm)
-// and the factor slider. A value below range isn't applied yet (still
-// typing); one above range turns the box red. Leaving a field whose
-// entry wasn't applied restores the values from before the edit, with
-// a red flash unless the field was simply cleared.
+// as you type. Ranges match the Patient Summary editor (age, kg, cm).
+// A value below range isn't applied yet (still typing); one above
+// range turns the box red. Leaving a field whose entry wasn't applied
+// restores the values from before the edit, with a red flash unless
+// the field was simply cleared.
 // ═══════════════════════════════════════════════════
 const ENTRY_KINDS = {
   age:    { lo: 0,   hi: 120, int: true, patch: a  => ({ birthYear: curYear() - a }) },
   height: { lo: 30,  hi: 250, patch: cm => cmToFtIn(cm) },
   weight: { lo: 1,   hi: 500, patch: kg => ({ lbs: kgToLb(kg) }) },
-  factor: { lo: 0.6, hi: 1.4, patch: f  => ({ factor: f }) },
 };
 
 // Field → [kind, typed value → that kind's quantity]  (d = mainDerived()).
-// BMI keeps height and solves weight; Adj. kg / lb keep weight and solve the factor.
+// BMI keeps height and solves weight.
 const DIRECT_ENTRY = {
   outAge:        ['age',    v => v],
   outCm:         ['height', v => v],
   outM:          ['height', v => v * 100],
   outKg:         ['weight', v => v],
   outBmi:        ['weight', (v, d) => d.cm !== null ? v * (d.cm / 100) ** 2 : NaN],
-  factorDisplay: ['factor', v => v],
-  adjKg:         ['factor', (v, d) => d.kg !== null ? v / d.kg : NaN],
-  adjLb:         ['factor', v => state.lbs !== null ? v / state.lbs : NaN],
 };
 
-const EDIT_KEYS = ['birthYear', 'lbs', 'feet', 'inches', 'factor'];
+const EDIT_KEYS = ['birthYear', 'lbs', 'feet', 'inches'];
 let editSnap = null, editDirty = false, editRejected = false;
 
 function applyEntry(patch) {
   Object.assign(state, patch);
-  syncFactorSlider();
   renderInputs();
 }
 
 Object.entries(DIRECT_ENTRY).forEach(([id, [kindName, toQty]]) => {
   const el   = $(id);
   const kind = ENTRY_KINDS[kindName];
-  const box  = el.closest('.metric-out, .adj-item, .factor-val');
+  const box  = el.closest('.metric-out');
   el.setAttribute('inputmode', kind.int ? 'numeric' : 'decimal');
   el.setAttribute('enterkeyhint', 'done');
   el.setAttribute('autocomplete', 'off');
@@ -1468,7 +1491,7 @@ Object.entries(DIRECT_ENTRY).forEach(([id, [kindName, toQty]]) => {
 // End the edit on a tap elsewhere — iOS keeps the keypad up when the tap
 // lands on something that can't take focus (e.g. a wheel).
 document.addEventListener('pointerdown', e => {
-  if (editingOut && !e.target.closest('input:not([type=range]), select, label[for], .metric-out, .adj-item, .factor-val')) {
+  if (editingOut && !e.target.closest('input:not([type=range]), select, label[for], .metric-out')) {
     editingOut.blur();
   }
 });
@@ -1548,15 +1571,19 @@ function updateInertiaRowVisibility() {
   $('inertiaRow').classList.toggle('visible', state.inputMode === 'wheel');
 }
 
-$('settingsToggle').addEventListener('click', () => {
-  $('settingsPanel').classList.toggle('open');
-});
+// Settings sheet — opened from the gear or the TCI Sim status chip
+const openSettings  = () => $('settingsPanel').classList.add('open');
+const closeSettings = () => $('settingsPanel').classList.remove('open');
+$('settingsToggle').addEventListener('click', openSettings);
+$('syncChip').addEventListener('click', openSettings);
+$('settingsCloseBtn').addEventListener('click', closeSettings);
 
-document.querySelectorAll('.mode-opt').forEach(opt => {
-  opt.addEventListener('click', () => {
-    document.querySelectorAll('.mode-opt').forEach(o => o.classList.remove('active'));
-    opt.classList.add('active');
-    state.inputMode = opt.dataset.mode;
+// Input mode switch (bottom bar). Values carry over: the inputs are rebuilt from state.
+document.querySelectorAll('.mode-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    if (state.inputMode === btn.dataset.mode) return;
+    state.inputMode = btn.dataset.mode;
+    syncModeUi();
     updateInertiaRowVisibility();
     renderInputs();
   });
@@ -1619,25 +1646,20 @@ document.querySelectorAll('#sexToggle .sex-btn').forEach(btn => {
 });
 function syncSexUi() {
   document.querySelectorAll('#sexToggle .sex-btn').forEach(b => {
-    b.classList.toggle('active', b.dataset.sex === state.sex);
+    const on = b.dataset.sex === state.sex;
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-pressed', on);
   });
 }
 
-// Sync mode-opt active state to state.inputMode (used after loading persisted state)
+// Mode switch + body[data-mode] (which lays out the Weight card) follow state.inputMode
 function syncModeUi() {
-  document.querySelectorAll('.mode-opt').forEach(o => {
-    const isActive = o.dataset.mode === state.inputMode;
-    o.classList.toggle('active', isActive);
-    const radio = o.querySelector('input[type=radio]');
-    if (radio) radio.checked = isActive;
+  document.body.dataset.mode = state.inputMode;
+  document.querySelectorAll('.mode-btn').forEach(b => {
+    const on = b.dataset.mode === state.inputMode;
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-pressed', on);
   });
-}
-
-// Sync factor slider position to state.factor (after loading persisted state or a typed entry)
-function syncFactorSlider() {
-  const v = Math.round((state.factor - 0.60) / 0.80 * 80);
-  fSlider.value = Math.max(0, Math.min(80, v));
-  updateSliderBg();
 }
 
 // Sync inertia slider position to state.wtInertia
@@ -1696,8 +1718,10 @@ function summaryMismatchKeys() {
 }
 function hasSummaryMismatch() { return summaryMismatchKeys().length > 0; }
 
-function getDemographics() {
-  const eff = effectiveSummary();
+// Rounded demographics + derived values. The reference panel uses the
+// effective summary (with Patient Summary edits); the main screen passes
+// mainDerived() so its tiles show the main page's own values.
+function getDemographics(eff = effectiveSummary()) {
   const kg  = eff.kg;
   const cm  = eff.cm;
   const m   = cm !== null ? cm / 100 : null;
@@ -1724,6 +1748,44 @@ function getDemographics() {
     lbw: lbw !== null ? +lbw.toFixed(1) : null
   };
 }
+
+// ── Derived weights: one definition for the Patient Summary rows and the
+//    main-screen tiles (d = getDemographics(...); needs d.ibw / d.lbw) ──
+function ibwRefItem(d) {
+  var ibwBase = d.sex === 'F' ? '45.5' : '50';
+  return { label: 'IBW (Devine)', value: d.ibw + ' kg',
+    formula: ibwBase + ' + 2.3 × (' + refRound(d.cm / 2.54, 1) + ' in - 60) [' + d.sex + ']',
+    notes: 'Ideal Body Weight. Used for tidal volume and NMB dosing.',
+    status: 'validated', references: ['Ideal Body Weight — StatPearls (NBK535456)'] };
+}
+function lbwRefItem(d) {
+  var lbwA = d.sex === 'F' ? '1.07' : '1.1';
+  var lbwB = d.sex === 'F' ? '148' : '128';
+  return { label: 'LBW (James)', value: d.lbw + ' kg',
+    formula: lbwA + ' × ' + refRound(d.kg, 1) + ' - ' + lbwB + ' × (' + refRound(d.kg, 1) + '/' + d.cm + ')² [' + d.sex + ']',
+    notes: 'Lean Body Weight. Used for induction agent dosing.',
+    status: 'validated', references: ['Lean Body Weight Estimation (James) — Anaesthesia journal'] };
+}
+
+// Main-screen tiles: value, or "—" (and no popup) until height / weight are set.
+const DERIVED_TILES = [
+  { tile: 'ibwTile', val: 'ibwVal', key: 'ibw', item: ibwRefItem },
+  { tile: 'lbwTile', val: 'lbwVal', key: 'lbw', item: lbwRefItem },
+];
+function renderDerivedTiles() {
+  const d = getDemographics(mainDerived());
+  DERIVED_TILES.forEach(t => {
+    const v = d[t.key];
+    $(t.val).textContent = v !== null ? v.toFixed(1) + ' kg' : '—';
+    $(t.tile).setAttribute('aria-disabled', v === null);
+  });
+}
+DERIVED_TILES.forEach(t => {
+  $(t.tile).addEventListener('click', () => {
+    const d = getDemographics(mainDerived());
+    if (d[t.key] !== null) showItemDetail(t.item(d));
+  });
+});
 
 // ── Page registry (generated from REF_SECTIONS in ref-data.js) ──
 function buildRefPages(d) {
@@ -1837,21 +1899,8 @@ function buildRefPages(d) {
     }
     if (d.ibw !== null || d.lbw !== null) {
       sec('Derived Weights');
-      if (d.ibw !== null) {
-        var ibwBase = d.sex === 'F' ? '45.5' : '50';
-        renderRefItem(container, { label: 'IBW (Devine)', value: d.ibw + ' kg',
-          formula: ibwBase + ' + 2.3 \u00d7 (' + refRound(d.cm / 2.54, 1) + ' in - 60) [' + d.sex + ']',
-          notes: 'Ideal Body Weight. Used for tidal volume and NMB dosing.',
-          status: 'validated', references: ['Ideal Body Weight \u2014 StatPearls (NBK535456)'] });
-      }
-      if (d.lbw !== null) {
-        var lbwA = d.sex === 'F' ? '1.07' : '1.1';
-        var lbwB = d.sex === 'F' ? '148' : '128';
-        renderRefItem(container, { label: 'LBW (James)', value: d.lbw + ' kg',
-          formula: lbwA + ' \u00d7 ' + refRound(d.kg, 1) + ' - ' + lbwB + ' \u00d7 (' + refRound(d.kg, 1) + '/' + d.cm + ')\u00b2 [' + d.sex + ']',
-          notes: 'Lean Body Weight. Used for induction agent dosing.',
-          status: 'validated', references: ['Lean Body Weight Estimation (James) \u2014 Anaesthesia journal'] });
-      }
+      if (d.ibw !== null) renderRefItem(container, ibwRefItem(d));
+      if (d.lbw !== null) renderRefItem(container, lbwRefItem(d));
     }
     if (d.age === null && d.kg === null && d.cm === null) {
       var empty = document.createElement('div');
@@ -2189,7 +2238,6 @@ updatePersistUi();
 updateSyncUi();
 syncSexUi();
 syncModeUi();
-syncFactorSlider();
 syncInertiaSlider();
 updateInertiaRowVisibility();
 renderInputs();

@@ -79,6 +79,7 @@
     .sync-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--dim); }
     .sync-chip.ok .sync-dot { background: #2ecc71; }
     .sync-chip.pending .sync-dot { background: var(--warn); }
+    .sync-chip.failed .sync-dot { background: #e74c3c; }
 
     /* ── Main ── */
     main {
@@ -280,6 +281,7 @@
     }
     .sync-actions { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .sync-status { font-size: 11px; color: var(--muted); flex: 1; }
+    .sync-status.failed { color: #e74c3c; }
     .sync-regen-btn {
       font-size: 11px; color: var(--dim); background: none;
       border: 1px solid var(--border); border-radius: var(--radius);
@@ -663,7 +665,7 @@
 <body data-mode="wheel">
 
 <header>
-  <div class="brand">Patient <span>Metrics</span> <span class="ver">v1.9.0.0</span></div>
+  <div class="brand">Patient <span>Metrics</span> <span class="ver">v1.9.0.1</span></div>
   <div class="header-actions">
     <button class="sync-chip" id="syncChip" type="button" hidden><span class="sync-dot"></span><span id="syncChipText">TCI</span></button>
     <button class="icon-btn" id="settingsToggle" type="button" aria-label="Settings">
@@ -917,6 +919,9 @@ let   syncEnabled = false;
 let   syncCode    = '';
 let   lastSyncAt  = null;
 let   syncDirty   = false;  // values changed since the last successful push
+let   syncError   = '';     // why the last push failed ('' = it didn't)
+let   _syncGen    = 0;      // bumped on every change, so a slow reply for
+                            // older values can't mark newer ones as synced
 let   _syncTimer  = null;
 
 function generatePairingCode() {
@@ -949,13 +954,16 @@ function getPatientMetric() {
 }
 
 // Debounced push. No-ops when the code is invalid or fields are
-// incomplete; swallows offline/blocked errors (next change re-pushes).
+// incomplete. A failure is shown (red dot + Settings line) and retried
+// on the next change, when the app returns to the foreground or comes
+// back online, or when Settings is opened.
 function scheduleSync(delay = 800) {
   clearTimeout(_syncTimer);
   _syncTimer = setTimeout(async () => {
     const code = getSyncCode();
     const patient = getPatientMetric();
     if (!SYNC_CODE_RE.test(code) || !patient) return;
+    const gen = _syncGen;
     try {
       const res = await fetch(SYNC_ENDPOINT, {
         method: 'POST',
@@ -963,16 +971,36 @@ function scheduleSync(delay = 800) {
         body: JSON.stringify({ code, patient }),
         keepalive: true // lets the push complete if the app is backgrounded
       });
-      if (res && res.ok) { lastSyncAt = Date.now(); syncDirty = false; refreshSyncStatus(); }
+      if (res.ok) {
+        lastSyncAt = Date.now();
+        syncError = '';
+        if (gen === _syncGen) syncDirty = false;
+      } else {
+        syncError = 'TCI Sim refused the update (error ' + res.status + ').';
+      }
     } catch (_) {
-      /* offline or blocked — next field change will retry */
+      // The browser reports a CORS rejection and a dropped connection the
+      // same way, so name both causes.
+      syncError = navigator.onLine === false
+        ? 'Offline. Will sync when the connection is back.'
+        : "Couldn't reach TCI Sim. If you're online, TCI Sim isn't accepting syncs from " + location.host + '.';
     }
+    refreshSyncStatus();
   }, delay);
 }
+
+function retrySyncIfFailed() {
+  if (syncEnabled && syncError) scheduleSync(0);
+}
+window.addEventListener('online', retrySyncIfFailed);
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') retrySyncIfFailed();
+});
 
 function maybeScheduleSync() {
   if (!syncEnabled) return;
   syncDirty = true;
+  _syncGen++;
   refreshSyncStatus();
   scheduleSync();
 }
@@ -991,10 +1019,11 @@ function loadSyncState() {
     const c = (localStorage.getItem(LS_SYNC_CODE) || '').replace(/\s+/g, '').toUpperCase();
     if (SYNC_CODE_RE.test(c)) syncCode = c;
   } catch {}
+  if (syncEnabled) ensureSyncCode(); // never "on" without a code to push under
 }
 
 // Settings status line + the header chip (green: latest values pushed;
-// amber: a push is pending or failed; grey: fields incomplete).
+// amber: a push is pending; red: the last push failed; grey: fields incomplete).
 function refreshSyncStatus() {
   const el = $('syncStatus');
   const chip = $('syncChip');
@@ -1004,18 +1033,23 @@ function refreshSyncStatus() {
   const ready = !!getPatientMetric();
   const t = lastSyncAt ? new Date(lastSyncAt) : null;
   const ok = ready && t !== null && !syncDirty;
+  const failed = ready && !ok && syncError !== '';
   // Chip: the device's own clock format, minus AM / PM to keep the header short
   const hhmm = t ? t.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }).replace(/\s*[AP]\.?M\.?$/i, '') : '';
   chip.classList.toggle('ok', ok);
-  chip.classList.toggle('pending', ready && !ok);
+  chip.classList.toggle('pending', ready && !ok && !failed);
+  chip.classList.toggle('failed', failed);
+  el.classList.toggle('failed', failed);
   $('syncChipText').textContent = 'TCI' + (ready && hhmm ? ' ' + hhmm : '');
   chip.setAttribute('aria-label', 'TCI Sim sync: ' +
-    (!ready ? 'waiting for age, sex, height and weight' : ok ? 'last synced ' + hhmm : 'syncing') + '. Open settings');
+    (!ready ? 'waiting for age, sex, height and weight' : ok ? 'last synced ' + hhmm : failed ? 'failed' : 'syncing') + '. Open settings');
   if (!ready) {
     el.textContent = 'Enter age, sex, height & weight to start syncing.';
     return;
   }
-  if (t) {
+  if (failed) {
+    el.textContent = syncError;
+  } else if (t) {
     el.textContent = 'Last synced ' + t.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
   } else {
     el.textContent = 'Syncing…';
@@ -1572,7 +1606,7 @@ function updateInertiaRowVisibility() {
 }
 
 // Settings sheet — opened from the gear or the TCI Sim status chip
-const openSettings  = () => $('settingsPanel').classList.add('open');
+const openSettings  = () => { $('settingsPanel').classList.add('open'); retrySyncIfFailed(); };
 const closeSettings = () => $('settingsPanel').classList.remove('open');
 $('settingsToggle').addEventListener('click', openSettings);
 $('syncChip').addEventListener('click', openSettings);
@@ -1622,6 +1656,7 @@ $('syncToggle').addEventListener('click', e => {
       localStorage.removeItem(LS_SYNC_ENABLED);
     }
   } catch {}
+  syncError = '';
   updateSyncUi();
   if (syncEnabled) maybeScheduleSync(); // push current values right away
 });

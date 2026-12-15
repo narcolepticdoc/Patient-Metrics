@@ -665,9 +665,9 @@
 <body data-mode="wheel">
 
 <header>
-  <div class="brand">Patient <span>Metrics</span> <span class="ver">v1.9.0.1</span></div>
+  <div class="brand">Patient <span>Metrics</span> <span class="ver">v1.9.0.2</span></div>
   <div class="header-actions">
-    <button class="sync-chip" id="syncChip" type="button" hidden><span class="sync-dot"></span><span id="syncChipText">TCI</span></button>
+    <button class="sync-chip" id="syncChip" type="button" hidden><span class="sync-dot"></span><span id="syncChipText">Sync</span></button>
     <button class="icon-btn" id="settingsToggle" type="button" aria-label="Settings">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
     </button>
@@ -971,19 +971,24 @@ function scheduleSync(delay = 800) {
         body: JSON.stringify({ code, patient }),
         keepalive: true // lets the push complete if the app is backgrounded
       });
+      // Done once the cloud stores the values. TCI Sim pulls them with the
+      // pairing code separately, which doesn't affect this status.
       if (res.ok) {
         lastSyncAt = Date.now();
         syncError = '';
         if (gen === _syncGen) syncDirty = false;
       } else {
-        syncError = 'TCI Sim refused the update (error ' + res.status + ').';
+        // Include the server's own reason (e.g. "invalid-patient") when it gives one
+        let why = '';
+        try { why = String((await res.json()).error || ''); } catch (_) {}
+        syncError = 'Upload failed: the sync server returned error ' + res.status + (why ? ' (' + why + ')' : '') + '.';
       }
     } catch (_) {
       // The browser reports a CORS rejection and a dropped connection the
       // same way, so name both causes.
       syncError = navigator.onLine === false
-        ? 'Offline. Will sync when the connection is back.'
-        : "Couldn't reach TCI Sim. If you're online, TCI Sim isn't accepting syncs from " + location.host + '.';
+        ? 'Offline. Will upload when the connection is back.'
+        : "Upload failed. The sync server isn't accepting uploads from " + location.host + ', or the connection dropped.';
     }
     refreshSyncStatus();
   }, delay);
@@ -1022,8 +1027,9 @@ function loadSyncState() {
   if (syncEnabled) ensureSyncCode(); // never "on" without a code to push under
 }
 
-// Settings status line + the header chip (green: latest values pushed;
-// amber: a push is pending; red: the last push failed; grey: fields incomplete).
+// Settings status line + the header chip (green: the cloud has the latest
+// values; amber: an upload is pending; red: the last upload failed;
+// grey: fields incomplete).
 function refreshSyncStatus() {
   const el = $('syncStatus');
   const chip = $('syncChip');
@@ -1040,8 +1046,8 @@ function refreshSyncStatus() {
   chip.classList.toggle('pending', ready && !ok && !failed);
   chip.classList.toggle('failed', failed);
   el.classList.toggle('failed', failed);
-  $('syncChipText').textContent = 'TCI' + (ready && hhmm ? ' ' + hhmm : '');
-  chip.setAttribute('aria-label', 'TCI Sim sync: ' +
+  $('syncChipText').textContent = 'Sync' + (ready && hhmm ? ' ' + hhmm : '');
+  chip.setAttribute('aria-label', 'Sync: ' +
     (!ready ? 'waiting for age, sex, height and weight' : ok ? 'last synced ' + hhmm : failed ? 'failed' : 'syncing') + '. Open settings');
   if (!ready) {
     el.textContent = 'Enter age, sex, height & weight to start syncing.';
@@ -1050,7 +1056,7 @@ function refreshSyncStatus() {
   if (failed) {
     el.textContent = syncError;
   } else if (t) {
-    el.textContent = 'Last synced ' + t.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    el.textContent = 'Synced to the cloud at ' + t.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
   } else {
     el.textContent = 'Syncing…';
   }

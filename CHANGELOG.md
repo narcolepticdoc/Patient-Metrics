@@ -10,6 +10,13 @@ Versioning follows **W.x.y.z** format:
 
 ---
 
+## [1.9.0.2] - 2026-12-15
+
+### Changed
+- The header sync chip now reads **Sync** instead of TCI. Green means the cloud has stored the latest values. Whether TCI Sim has pulled them yet doesn't affect it. Settings now says "Synced to the cloud at …".
+- Failure messages describe the cloud upload: "Upload failed. The sync server isn't accepting uploads from <this address>, or the connection dropped." / "Offline. Will upload when the connection is back."
+- When the sync server rejects an upload, the message includes its reason, e.g. "Upload failed: the sync server returned error 400 (invalid-patient)."
+
 ## [1.9.0.1] - 2026-12-15
 
 ### Fixed

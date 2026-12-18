@@ -665,7 +665,7 @@
 <body data-mode="wheel">
 
 <header>
-  <div class="brand">Patient <span>Metrics</span> <span class="ver">v1.9.0.2</span></div>
+  <div class="brand">Patient <span>Metrics</span> <span class="ver">v1.9.1.0</span></div>
   <div class="header-actions">
     <button class="sync-chip" id="syncChip" type="button" hidden><span class="sync-dot"></span><span id="syncChipText">Sync</span></button>
     <button class="icon-btn" id="settingsToggle" type="button" aria-label="Settings">
@@ -684,7 +684,7 @@
       <div class="card-header">
         Age
         <div class="sex-toggle sex-toggle-lg" id="sexToggle" role="group" aria-label="Sex">
-          <button class="sex-btn active" type="button" data-sex="M" aria-label="Male" aria-pressed="true">M</button>
+          <button class="sex-btn" type="button" data-sex="M" aria-label="Male" aria-pressed="false">M</button>
           <button class="sex-btn" type="button" data-sex="F" aria-label="Female" aria-pressed="false">F</button>
         </div>
       </div>
@@ -846,7 +846,7 @@
 // ═══════════════════════════════════════════════════
 const state = {
   inputMode: 'wheel',
-  sex:       'M',
+  sex:       null,   // set from the last used sex at start-up; null until one is chosen
   lbs:       null,
   feet:      null,
   inches:    null,
@@ -893,6 +893,20 @@ function loadPersistedState() {
 
 function clearPersistedState() {
   try { localStorage.removeItem(LS_SAVED_STATE); } catch {}
+}
+
+// Last used sex: kept whether or not "Remember values" is on, so a new
+// patient starts on the sex last picked instead of a fixed default.
+const LS_LAST_SEX = 'pm_last_sex';
+function rememberSex() {
+  if (state.sex !== 'M' && state.sex !== 'F') return;
+  try { localStorage.setItem(LS_LAST_SEX, state.sex); } catch {}
+}
+function loadLastSex() {
+  try {
+    const s = localStorage.getItem(LS_LAST_SEX);
+    return s === 'M' || s === 'F' ? s : null;
+  } catch { return null; }
 }
 
 // ═══════════════════════════════════════════════════
@@ -1118,6 +1132,7 @@ function recalc() {
 
   renderDerivedTiles();
 
+  rememberSex();
   savePersistedState();
   maybeScheduleSync();
 }
@@ -1723,7 +1738,7 @@ function mainDerived() {
     kg:  state.lbs !== null ? lbToKg(state.lbs) : null,
     cm:  (state.feet !== null && state.inches !== null)
           ? ftInToCm(state.feet, state.inches) : null,
-    sex: state.sex || 'M'
+    sex: state.sex   // null until chosen: sex-specific values wait for it
   };
 }
 
@@ -1769,8 +1784,9 @@ function getDemographics(eff = effectiveSummary()) {
   const age = eff.age;
   const sex = eff.sex;
   const bmi = kg !== null && cm !== null ? calcBmi(kg, cm) : null;
-  const ibw = cm !== null ? calcIBW(cm, sex) : null;
-  const lbw = kg !== null && cm !== null ? calcLBW(kg, cm, sex) : null;
+  const hasSex = sex === 'M' || sex === 'F';
+  const ibw = cm !== null && hasSex ? calcIBW(cm, sex) : null;
+  const lbw = kg !== null && cm !== null && hasSex ? calcLBW(kg, cm, sex) : null;
   // Derive imperial equivalents from the effective metric values (may be fractional).
   const lbs    = kg !== null ? kg / 0.45359237 : null;
   const totIn  = cm !== null ? cm / 2.54 : null;
@@ -1808,16 +1824,18 @@ function lbwRefItem(d) {
     status: 'validated', references: ['Lean Body Weight Estimation (James) — Anaesthesia journal'] };
 }
 
-// Main-screen tiles: value, or "—" (and no popup) until height / weight are set.
+// Main-screen tiles: value, or "—" (and no popup) until height / weight are set,
+// or "Select sex" when sex is the only thing missing.
 const DERIVED_TILES = [
-  { tile: 'ibwTile', val: 'ibwVal', key: 'ibw', item: ibwRefItem },
-  { tile: 'lbwTile', val: 'lbwVal', key: 'lbw', item: lbwRefItem },
+  { tile: 'ibwTile', val: 'ibwVal', key: 'ibw', item: ibwRefItem, needs: d => d.cm !== null },
+  { tile: 'lbwTile', val: 'lbwVal', key: 'lbw', item: lbwRefItem, needs: d => d.cm !== null && d.kg !== null },
 ];
 function renderDerivedTiles() {
   const d = getDemographics(mainDerived());
   DERIVED_TILES.forEach(t => {
     const v = d[t.key];
-    $(t.val).textContent = v !== null ? v.toFixed(1) + ' kg' : '—';
+    $(t.val).textContent = v !== null ? v.toFixed(1) + ' kg'
+      : t.needs(d) && d.sex === null ? 'Select sex' : '—';
     $(t.tile).setAttribute('aria-disabled', v === null);
   });
 }
@@ -2274,6 +2292,7 @@ $('refCloseBtn').addEventListener('click', closeRefPanel);
 // INIT
 // ═══════════════════════════════════════════════════
 loadPersistedState();
+if (state.sex !== 'M' && state.sex !== 'F') state.sex = loadLastSex();
 loadSyncState();
 updatePersistUi();
 updateSyncUi();

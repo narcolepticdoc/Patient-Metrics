@@ -10,6 +10,16 @@ Versioning follows **W.x.y.z** format:
 
 ---
 
+## [1.9.1.0] - 2026-12-18
+
+### Changed
+- **Sex no longer defaults to Male.** The M/F toggle starts on the sex you last chose. On first use, or if none has been chosen yet, neither is selected.
+- The last chosen sex is remembered on this device even when "Remember values" is off. Nothing else is saved unless that setting is on.
+- Values that depend on sex wait for a selection instead of assuming male:
+  - IBW and LBW tiles show "Select sex" once height (and weight, for LBW) are entered.
+  - Reference items show "—" with "Select sex": creatinine clearance (Cockcroft-Gault), IBW- and LBW-based doses, and the IBW/LBW rows on drug cards.
+  - TCI Sim sync already waited for sex.
+
 ## [1.9.0.2] - 2026-12-15
 
 ### Changed

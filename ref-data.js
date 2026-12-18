@@ -188,13 +188,14 @@ function computeRef(item, d) {
     }
     case 'crcl': {
       if (age === null || cm === null) return { value: '\u2014', formula: 'Enter age and height' };
+      if (d.sex !== 'M' && d.sex !== 'F') return { value: '\u2014', formula: 'Select sex' };
       var bsa = Math.sqrt(cm * kg / 3600);
       var raw = ((140 - age) * kg) / (72 * p.cr);
       if (d.sex === 'F') raw *= 0.85;
       var norm = refRound(raw * 1.73 / bsa, 1);
       var sexNote = d.sex === 'F' ? ' \u00d7 0.85' : '';
       return { value: norm + ' ml/min/1.73m\u00b2', wt: refRound(kg, 1) + ' kg',
-        formula: '((140-' + age + ') \u00d7 ' + kg + ') / (72 \u00d7 ' + p.cr + ')' + sexNote + ' \u00d7 1.73 / BSA ' + refRound(bsa, 2) + ' [CG + BSA norm, ' + (d.sex || 'M') + ']' };
+        formula: '((140-' + age + ') \u00d7 ' + kg + ') / (72 \u00d7 ' + p.cr + ')' + sexNote + ' \u00d7 1.73 / BSA ' + refRound(bsa, 2) + ' [CG + BSA norm, ' + d.sex + ']' };
     }
     case 'bolus_inf': {
       var bml = refRound(kg * p.bf);
@@ -244,6 +245,9 @@ function computeRef(item, d) {
         if (r.age === 'adult' && isPeds) return;
         // weight basis: default TBW, or 'ibw'/'lbw' for this row
         var w = kg, wLabel = '';
+        if ((r.wb === 'ibw' || r.wb === 'lbw') && d.sex !== 'M' && d.sex !== 'F') {
+          lines.push(r.label + ': \u2014 (need sex)'); return;
+        }
         if (r.wb === 'ibw') {
           if (d.cm === null) { lines.push(r.label + ': \u2014 (need height)'); return; }
           w = calcIBW(d.cm, d.sex);
@@ -271,24 +275,27 @@ function computeRef(item, d) {
     }
     case 'ws_ibw': { // weight single using IBW
       if (d.cm === null) return { value: '\u2014', formula: 'Enter height for IBW' };
+      if (d.sex !== 'M' && d.sex !== 'F') return { value: '\u2014', formula: 'Select sex for IBW' };
       var ibw = calcIBW(d.cm, d.sex);
       var v = refRound(ibw * p.f);
       return { value: v + ' ' + p.u, wt: 'IBW ' + refRound(ibw, 1) + ' kg',
-        formula: 'IBW ' + refRound(ibw, 1) + ' kg \u00d7 ' + p.f + ' ' + p.ru + ' [Devine, ' + (d.sex || 'M') + ']' };
+        formula: 'IBW ' + refRound(ibw, 1) + ' kg \u00d7 ' + p.f + ' ' + p.ru + ' [Devine, ' + d.sex + ']' };
     }
     case 'wr_ibw': { // weight range using IBW
       if (d.cm === null) return { value: '\u2014', formula: 'Enter height for IBW' };
+      if (d.sex !== 'M' && d.sex !== 'F') return { value: '\u2014', formula: 'Select sex for IBW' };
       var ibw = calcIBW(d.cm, d.sex);
       var lo = refRound(ibw * p.lo), hi = refRound(ibw * p.hi);
       return { value: lo + '-' + hi + ' ' + p.u, wt: 'IBW ' + refRound(ibw, 1) + ' kg',
-        formula: 'IBW ' + refRound(ibw, 1) + ' kg \u00d7 (' + p.lo + ' to ' + p.hi + ') ' + p.ru + ' [Devine, ' + (d.sex || 'M') + ']' };
+        formula: 'IBW ' + refRound(ibw, 1) + ' kg \u00d7 (' + p.lo + ' to ' + p.hi + ') ' + p.ru + ' [Devine, ' + d.sex + ']' };
     }
     case 'wr_lbw': { // weight range using LBW
       if (d.cm === null) return { value: '\u2014', formula: 'Enter height for LBW' };
+      if (d.sex !== 'M' && d.sex !== 'F') return { value: '\u2014', formula: 'Select sex for LBW' };
       var lbw = calcLBW(kg, d.cm, d.sex);
       var lo = refRound(lbw * p.lo), hi = refRound(lbw * p.hi);
       return { value: lo + '-' + hi + ' ' + p.u, wt: 'LBW ' + refRound(lbw, 1) + ' kg',
-        formula: 'LBW ' + refRound(lbw, 1) + ' kg \u00d7 (' + p.lo + ' to ' + p.hi + ') ' + p.ru + ' [James, ' + (d.sex || 'M') + ']' };
+        formula: 'LBW ' + refRound(lbw, 1) + ' kg \u00d7 (' + p.lo + ' to ' + p.hi + ') ' + p.ru + ' [James, ' + d.sex + ']' };
     }
     case 'ett': { // ETT tube size from height
       if (d.cm === null) return { value: '\u2014', formula: 'Enter height' };

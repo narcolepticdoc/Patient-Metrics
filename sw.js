@@ -1,4 +1,4 @@
-const CACHE = 'patient-metrics-v1.9.0.2';
+const CACHE = 'patient-metrics-v1.9.1.0';
 
 const STATIC_ASSETS = [
   './manifest.json',

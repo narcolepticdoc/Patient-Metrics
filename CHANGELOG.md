@@ -13,8 +13,9 @@ Versioning follows **W.x.y.z** format:
 ## [1.9.1.0] - 2026-12-18
 
 ### Changed
-- **Sex no longer defaults to Male.** The M/F toggle starts on the sex you last chose. On first use, or if none has been chosen yet, neither is selected.
-- The last chosen sex is remembered on this device even when "Remember values" is off. Nothing else is saved unless that setting is on.
+- **A cleared start looks cleared.** When values aren't remembered, every input starts unset: no sex selected, and birth year, feet, inches and pounds marked with a dashed amber outline and tint. Each mark clears once that value is entered: wheel scrolled or tapped, list chosen, value typed, or a result typed that fills it in.
+- **Wheels no longer enter values on their own.** Before, Wheel mode quietly filled in 160 lb, 5′6″ and age 45 on a cleared start, so results showed numbers nobody had entered. The wheels still rest there, but a single tap is needed to enter the value shown. Results stay "—" until their inputs are set.
+- **Sex no longer defaults to Male.** With "Remember values" on, the saved patient's sex is restored as before.
 - Values that depend on sex wait for a selection instead of assuming male:
   - IBW and LBW tiles show "Select sex" once height (and weight, for LBW) are entered.
   - Reference items show "—" with "Select sex": creatinine clearance (Cockcroft-Gault), IBW- and LBW-based doses, and the IBW/LBW rows on drug cards.

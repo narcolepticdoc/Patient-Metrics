@@ -68,7 +68,7 @@ Version must be updated in **three** places before any push:
 - Test in browser after changes; service worker caching can mask stale code during development.
 - The app uses a custom drum/wheel picker component (built from scratch, not a library).
 - State persistence is opt-in via localStorage ("Remember values" toggle in Settings).
-- Sex has no default: `state.sex` starts as the last used sex (`pm_last_sex`, saved even with "Remember values" off) or `null`. Anything sex-specific (IBW, LBW, CrCl, IBW/LBW-based doses, sync) must handle `null` and never fall back to male.
+- Nothing has a default: on a cleared start ("Remember values" off) `state.sex`, `birthYear`, `feet`, `inches` and `lbs` are `null`, and `markUnset()` tints those inputs until set. Wheels only *rest* on a starting value (`rest` in `buildInputs`); a scroll or tap enters it. Anything sex-specific (IBW, LBW, CrCl, IBW/LBW-based doses, sync) must handle `null` and never fall back to male.
 - Every computed field is tap-to-type (`DIRECT_ENTRY` in `index.html`). Typed metric values are backfilled exactly, so `state.lbs` / `state.inches` can be fractional — never look them up in an option list directly; the white inputs round for display via `shownInputs()` / `optsWith()`.
 - Input mode (`wheel` / `popup` / `text`, shown as Wheel / List / Type) is switched from the bottom bar. `body[data-mode]` mirrors `state.inputMode` and drives the Weight card layout in CSS.
 - Settings is a slide-up sheet (`#settingsPanel`, reusing the `.ref-overlay` styles), not part of `main`.

@@ -353,6 +353,21 @@
     .drum-item.near { color: var(--muted); font-size: 18px; }
     .drum-item.selected { color: var(--text); font-size: 21px; font-weight: 600; }
 
+    /* ── Not entered yet: dashed amber outline + tint until set (see markUnset) ── */
+    .field.unset > label { color: var(--warn); }
+    .field.unset .drum-wrap,
+    .field.unset .select-input,
+    .field.unset .text-input { border: 1px dashed var(--warn); }
+    .field.unset .select-input,
+    .field.unset .text-input { background-color: rgba(244,162,97,.07); }
+    .field.unset .drum-wrap::after {
+      content: ''; position: absolute; inset: 0; z-index: 3; pointer-events: none;
+      background: rgba(244,162,97,.07);
+    }
+    .field.unset .drum-item.selected { color: var(--warn); opacity: .55; }
+    .sex-toggle.unset { border: 1px dashed var(--warn); background: rgba(244,162,97,.07); }
+    .sex-toggle-lg.unset .sex-btn { color: var(--warn); }
+
     .drum-fade-top, .drum-fade-bot {
       position: absolute; left: 0; right: 0;
       height: calc(var(--item-h) * 1);
@@ -846,7 +861,7 @@
 // ═══════════════════════════════════════════════════
 const state = {
   inputMode: 'wheel',
-  sex:       null,   // set from the last used sex at start-up; null until one is chosen
+  sex:       null,   // null until chosen (or restored by "Remember values")
   lbs:       null,
   feet:      null,
   inches:    null,
@@ -893,20 +908,6 @@ function loadPersistedState() {
 
 function clearPersistedState() {
   try { localStorage.removeItem(LS_SAVED_STATE); } catch {}
-}
-
-// Last used sex: kept whether or not "Remember values" is on, so a new
-// patient starts on the sex last picked instead of a fixed default.
-const LS_LAST_SEX = 'pm_last_sex';
-function rememberSex() {
-  if (state.sex !== 'M' && state.sex !== 'F') return;
-  try { localStorage.setItem(LS_LAST_SEX, state.sex); } catch {}
-}
-function loadLastSex() {
-  try {
-    const s = localStorage.getItem(LS_LAST_SEX);
-    return s === 'M' || s === 'F' ? s : null;
-  } catch { return null; }
 }
 
 // ═══════════════════════════════════════════════════
@@ -1132,7 +1133,7 @@ function recalc() {
 
   renderDerivedTiles();
 
-  rememberSex();
+  markUnset();
   savePersistedState();
   maybeScheduleSync();
 }
@@ -1369,6 +1370,15 @@ function renderInputs() {
   recalc();
 }
 
+// Inputs not entered yet (a cleared start, or never touched) are tinted
+// until they're set: wheel scrolled or tapped, list chosen, value typed,
+// or a result typed that fills them in.
+const UNSET_FIELDS = [['htBirthYearWrap', 'birthYear'], ['htFeetWrap', 'feet'], ['htInchesWrap', 'inches'], ['wtImperialWrap', 'lbs']];
+function markUnset() {
+  UNSET_FIELDS.forEach(([id, k]) => $(id).closest('.field').classList.toggle('unset', state[k] === null));
+  $('sexToggle').classList.toggle('unset', state.sex !== 'M' && state.sex !== 'F');
+}
+
 // State rounded to 1/k for the white inputs. Height is rounded as a
 // whole so inches never read 12.
 function shownInputs(k) {
@@ -1394,14 +1404,10 @@ function buildInputs() {
 
   const mode = state.inputMode;
   const curYear = new Date().getFullYear();
-  const defaultBy = curYear - 45;  // seed to ~45yr old
-
-  if (mode === 'wheel') {
-    if (state.lbs       === null) state.lbs       = 160;
-    if (state.feet      === null) state.feet      = 5;
-    if (state.inches    === null) state.inches    = 6;
-    if (state.birthYear === null) state.birthYear = defaultBy;
-  }
+  // Where a wheel rests for a value not entered yet. Only a resting place:
+  // the value stays null (field tinted, results blank) until the wheel is
+  // scrolled or tapped, which enters what it shows.
+  const rest = { birthYear: curYear - 45, lbs: 160, feet: 5, inches: 6 };
 
   const s = shownInputs(mode === 'text' ? 10 : 1);
   const setBy = v => { state.birthYear = v; recalc(); };
@@ -1412,10 +1418,11 @@ function buildInputs() {
   const setHt = (k, v) => { ht[k] = v; state.feet = ht.feet; state.inches = ht.inches; recalc(); };
 
   if (mode === 'wheel') {
-    const byDrum = makeDrum(optsWith(BY_OPTS, s.birthYear),  s.birthYear, setBy, '', state.wtInertia);
-    const wDrum  = makeDrum(optsWith(WT_OPTS, s.lbs),        s.lbs,       setLb, 'lb', state.wtInertia);
-    const fDrum  = makeDrum(optsWith(FEET_OPTS, s.feet),     s.feet,      v => setHt('feet', v),   'ft', 0.86);
-    const iDrum  = makeDrum(optsWith(INCHES_OPTS, s.inches), s.inches,    v => setHt('inches', v), 'in', 0.86);
+    const at = k => s[k] !== null ? s[k] : rest[k];
+    const byDrum = makeDrum(optsWith(BY_OPTS, s.birthYear),  at('birthYear'), setBy, '', state.wtInertia);
+    const wDrum  = makeDrum(optsWith(WT_OPTS, s.lbs),        at('lbs'),       setLb, 'lb', state.wtInertia);
+    const fDrum  = makeDrum(optsWith(FEET_OPTS, s.feet),     at('feet'),      v => setHt('feet', v),   'ft', 0.86);
+    const iDrum  = makeDrum(optsWith(INCHES_OPTS, s.inches), at('inches'),    v => setHt('inches', v), 'in', 0.86);
 
     byWrap.appendChild(byDrum);
     wWrap.appendChild(wDrum);
@@ -2292,7 +2299,6 @@ $('refCloseBtn').addEventListener('click', closeRefPanel);
 // INIT
 // ═══════════════════════════════════════════════════
 loadPersistedState();
-if (state.sex !== 'M' && state.sex !== 'F') state.sex = loadLastSex();
 loadSyncState();
 updatePersistUi();
 updateSyncUi();
